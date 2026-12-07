@@ -25,12 +25,20 @@ h1{font-family:"Brown Sugar",Georgia,serif;font-weight:400;color:var(--ink);font
 .sub{font-size:.9rem;letter-spacing:.08em;margin:6px 0 4px}
 .note{font-size:.86rem;color:var(--text);opacity:.85;margin:0}
 nav{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--line)}
-.chips{display:flex;gap:8px;overflow-x:auto;padding:14px 16px;scrollbar-width:thin;max-width:1100px;margin:0 auto}
-.chip{flex:none;font:inherit;font-size:.82rem;letter-spacing:.03em;border:1px solid var(--line);background:transparent;color:var(--text);padding:7px 15px;border-radius:999px;cursor:pointer;transition:.2s}
-.chip:hover{border-color:var(--chip)}
-.chip.on{background:var(--chip);border-color:var(--chip);color:#fff;font-weight:700}
+.tabs{display:flex;gap:3px;overflow-x:auto;padding:12px 16px 0;max-width:760px;margin:0 auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;position:relative;font:inherit;font-size:.82rem;letter-spacing:.06em;text-transform:uppercase;color:var(--text);background:#ece8df;border:1px solid var(--line);border-bottom:0;border-radius:9px 9px 0 0;padding:11px 17px 10px;margin-bottom:-1px;cursor:pointer;transition:background .2s,color .2s}
+.tab:hover{background:#f1eee6;color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+.tab[aria-selected="true"]{background:var(--bg);color:var(--ink);font-weight:700;padding-top:12px;border-bottom:1px solid var(--bg)}
+.tab[aria-selected="true"]:before{content:"";position:absolute;left:-1px;right:-1px;top:-1px;height:2px;background:var(--gold);border-radius:9px 9px 0 0}
+.blk+.blk{margin-top:34px}
+.blk h2{font-size:clamp(1.5rem,5vw,2.1rem)}
+.subt{font-size:.85rem;font-style:italic;margin:2px 0 4px;opacity:.9}
+.row i{display:block;font-style:normal;font-size:.82rem;opacity:.85;margin-top:2px;font-weight:400}
+.row span b{display:block;font-weight:700;color:var(--ink);white-space:normal}
 main{max-width:760px;margin:0 auto;padding:10px 20px 20px}
-section{margin-top:40px}
+section{margin-top:28px}
 .sec-h{display:flex;align-items:flex-start;justify-content:space-between;border-bottom:0;margin-bottom:6px}
 h2{font-family:"Brown Sugar",Georgia,serif;font-weight:400;font-size:clamp(1.9rem,6vw,2.6rem);letter-spacing:.04em;color:var(--ink);text-transform:uppercase;margin:0;line-height:1.1}
 .star{color:#9aa0ad;font-size:1.1rem;margin-top:8px}
@@ -70,10 +78,10 @@ footer div{margin:4px 0}
   <div class="brand">Chateau Vanguardia</div>
   <h1>MENU</h1>
   <div class="orn"><i></i><span></span><i></i></div>
-  <p class="sub">Elegí tu próxima experiencia</p>
-  <p class="note">Consultá por las opciones vegetarianas, veganas, sin gluten y menú infantil.</p>
+  <p class="sub">Cocina mediterránea moderna · Steakhouse</p>
+  <p class="note">Consultar opciones vegetarianas, veganas y sin gluten.</p>
 </header>
-<nav><div class="chips" id="chips"></div></nav>
+<nav><div class="tabs" id="tabs" role="tablist" aria-label="Categorías del menú"></div></nav>
 <main id="menu"></main>
 <footer>
   <div class="nm">Chateau Vanguardia</div>
@@ -88,123 +96,950 @@ footer div{margin:4px 0}
 
 <script>
 /* ============ DATOS DE LA CARTA (editá acá) ============
-   cards: tarjetas con nombre, descripción y precio
-   list : filas simples nombre / precio
-   wine : filas agrupadas por bodega                       */
-var E="Valor de la experiencia";
+   Cada solapa tiene "blocks"; cada bloque: h (título), sub (bajada opcional) y
+   type: cards [nombre, descripción, [[etiqueta, precio]]]
+         rows  [nombre, descripción, precio]
+         wine  groups [bodega, [[vino, precio]]]                  */
 var MENU=[
-{id:"pastas",t:"Pastas italianas",type:"cards",
- intro:"Nuestra cocina de pastas combina tradición italiana y una mirada propia. Pasta seca importada de Italia, pastas rellenas amasadas a mano y salsas elaboradas con tomate italiano.",
- items:[
- ["Furiosa","Pasta seca italiana spaghetti o penne rigate, salsa pomodoro, burrata, tomates y pesto",[[E,"32.000"]]],
- ["Intensa","Pasta seca italiana spaghetti o penne rigate, salsa pomodoro, anchoas, aceitunas y guindilla",[[E,"32.000"]]],
- ["Auténtica","Pasta seca italiana spaghetti o penne rigate, salsa de mejillones y langostinos (allo scoglio)",[[E,"32.000"]]],
- ["Ravioli","Pasta fresca relleno carne cocción brasas, acompañado con salsa pomodoro y chimichurri",[[E,"30.000"]]],
- ["Sorrentino","Pasta fresca relleno jamón y mozzarella, acompañado con salsa de pomodoro y crema",[[E,"28.000"]]],
- ["Panzotti","Pasta fresca relleno pollo cocción al disco, acompañado con salsa crema de cúrcuma",[[E,"28.000"]]],
- ["Doppio","Pasta fresca ravioli relleno ricota y verdura, acompañado con salsa de pomodoro y pesto",[[E,"28.000"]]],
- ["Agnolotti","Pasta fresca relleno cabutia, mozzarella y almendras, con salsa crema de hongos locales",[[E,"28.000"]]],
- ["Ragú del abuelo","Pasta seca italiana spaghetti o penne rigate, acompañado con salsa ragú (alla bolognese)",[[E,"26.000"]]],
- ["Gnocchi ripieni","Pasta fresca ñoquis rellenos, mozzarella y jamón, acompañado con salsa de pomodoro",[]],
- ["De la abuela","Pasta seca italiana spaghetti o penne rigate, con salsa pomodoro, hongos, pesto o rosa",[[E,"20.000"]]]
- ]},
-{id:"carnes",t:"Nuestras carnes",type:"cards",items:[
- ["Entraña","Entraña de ternera, acompañado con guarnición, chimichurri, elaboración fuego directo a la parrilla",[["Una persona","40.000"],["Dos personas","65.000"]]],
- ["Vacío","Medialuna, punta o cima, acompañado con guarnición, elaboración fuego indirecto a las brasas ahumador",[["Una persona","35.000"],["Dos personas","60.000"]]],
- ["Banderita","Asado tira de ternera, acompañado con guarnición, chimichurri, elaboración fuego directo a la parrilla",[["Una persona","30.000"],["Dos personas","50.000"]]],
- ["Al hierro","Ceja y ojo de bife, acompañado con guarnición. Corte transversal, elaboración fuego directo al hierro",[[E,"60.000"]]],
- ["Degustación de carnes","Nuestras carnes de ternera, novillito o novillo, fuegos y brasas, acompañado de guarnición",[["Para dos personas","80.000"]]],
- ["A las brasas","Vacío o brisket, acompañado con agnolotti, salsa de crema cúrcuma y hongos locales",[[E,"50.000"]]],
- ["Al fuego","Entraña de ternera, acompañado con spaghetti, salsa de pomodoro italiano y pesto genovés",[[E,"50.000"]]],
- ["Guarniciones","Ensalada lechuga, tomate y cebolla · Papas fritas · Ensalada rúcula y parmesano · Batatas fritas",[["Única presentación","14.000"]]]
- ]},
-{id:"pizzas",t:"Pizzas napoletanas",type:"cards",items:[
- ["Margherita","Queso mozzarella, salsa de tomate italiano, queso parmesano, albahaca y alioli de albahaca",[["","26.000"]]],
- ["Non Marinara","Salsa de tomate italiano, anchoas, tomates, orégano, aceitunas negras y alioli fresco ajo",[["","28.000"]]],
- ["Abruzzo","Queso mozzarella, salsa de tomate italiano, jamón cocido, morrones y aceitunas verdes",[["","28.000"]]],
- ["Brooklyn","Queso mozzarella, salsa de tomate italiano, provoleta, orégano, pepperoni y salsa tabasco",[["","28.000"]]],
- ["Provola","Queso mozzarella, queso provola ahumada, ciboulette, cebolla crispy y panceta láminas",[["","28.000"]]],
- ["Azzurra","Queso mozzarella, salsa de tomate italiano, queso azul, bondiola, albahaca y alioli albahaca",[["","28.000"]]],
- ["Pistacchio","Queso mozzarella, mortadela pistacchio, alioli de miel, pistacho y queso stracciatella",[["","32.000"]]],
- ["Burrata","Queso mozzarella, salsa de tomate italiano, bondiola, rúcula, albahaca, tomates y burrata",[["","34.000"]]]
- ]},
-{id:"burgers",t:"Burgers",type:"cards",items:[
- ["Cheese Burger","Doble carne smash, cheddar, papas fritas y salsas mayonesa, ketchup, bbq o mil islas",[["","20.000"]]],
- ["Bacon Burger","Doble carne smash, cheddar, bacon, papas fritas y salsas mayonesa, ketchup, bbq o mil islas",[["","22.000"]]],
- ["Onion Burger","Doble carne smash, cheddar, bacon, cebolla caramelizada, papas fritas y salsa mil islas",[["","24.000"]]],
- ["Relish Burger","Doble carne smash, cheddar, bacon, pepinillos, papas fritas y salsa mil islas",[["","24.000"]]],
- ["Egg Burger","Doble carne smash, cheddar, bacon, huevo, papas fritas y salsas clásicas o mil islas",[["","24.000"]]],
- ["Steak Burger","Doble carne smash, cheddar, bacon, lechuga, tomate, cebolla, papas fritas y salsas clásicas",[["","24.000"]]]
- ]},
-{id:"milanesas",t:"Milanesas",type:"cards",items:[
- ["Milanesa","Milanesas de peceto o suprema de pollo, acompañada de papas fritas o ensalada",[["","26.000"]]],
- ["Mila Napo","Milanesa napolitana suprema de pollo, acompañada de papas fritas o ensalada",[["","28.000"]]],
- ["Mila Spaghetti","Pasta seca spaghetti, milanesa de peceto, con salsa pomodoro, pesto, hongos o rosa",[["","32.000"]]],
- ["Mila Pasta","Pasta seca rigate, milanesa suprema de pollo, con salsa pomodoro, pesto, hongos o rosa",[["","32.000"]]]
- ]},
-{id:"especialidades",t:"Especialidades",type:"cards",items:[
- ["Avocado Toast","Pan crocante de masa madre, guacamole, láminas de palta, huevo over easy y semillas",[]],
- ["Toscana Toast","Pan crocante de masa madre, jamón crudo, hojas verdes, albahaca, tomates y alioli ajo",[]],
- ["Buenos Aires Toast","Pan crocante de masa madre, jamón cocido, mozzarella y quesos a elección (versión napolitano)",[]],
- ["Aussies Original Salad","Ensalada Sydney de guacamole, pan crocante, lechugas, láminas de palta, huevo y semillas",[["","20.000"]]],
- ["Cardini Original Salad","Ensalada Caesar, hojas verdes, pechuga rebozada, provola, pan crocante y salsa receta original Cardini",[["","24.000"]]],
- ["Burrata Original Salad","Ensalada Apulia de jamón cocido, hojas verdes, tomates, parmesano, burrata y alioli de albahaca",[["","26.000"]]]
- ]},
-{id:"tablas",t:"Tablas y rabas",type:"cards",items:[
- ["Rabas","Aros de calamar fritos acompañados con mayonesa Cardini y limones asados",[["","35.000"]]],
- ["Tablas","Tablas de quesos, fiambres, pan crocante, acompañado de encurtidos y alioli ajo",[["","35.000"]]]
- ]},
-{id:"bodegas",t:"Bodegas",type:"wine",groups:[
- ["Ernesto Catena",[["Alma negra blend","40.000"],["Mara malbec","25.000"],["Mara cabernet franc","25.000"],["Mara petit verdot","25.000"],["Mara merlot","25.000"],["Mara bonarda","25.000"],["Mara pinot noir","25.000"],["Animal cabernet sauvignon","20.000"],["Animal malbec","20.000"],["Animal blend tintas","20.000"],["Hippie love pinot noir","15.000"]]],
- ["La Posta Wines",[["La victoria malbec","25.000"],["Pizzella malbec","25.000"],["Paulucci malbec","25.000"],["Fazzio malbec","25.000"],["Armando bonarda","25.000"],["Glorieta pinot noir","25.000"]]],
- ["Universo Paralelo",[["Sangre de júpiter pinot noir","25.000"],["Sangre de júpiter cabernet franc","25.000"],["Sangre de júpiter malbec","25.000"],["Sangre de júpiter semillón","25.000"]]],
- ["Ricchitelli",[["Gualtallary cabernet franc","45.000"],["Gualtallary malbec","45.000"],["Gualtallary garnacha","45.000"],["Gualtallary chardonnay","45.000"],["Tinto de la casa malbec","35.000"],["Blanco de la casa sauvignon blanc","35.000"]]],
- ["Otras bodegas",[["Nube negra malbec","40.000"],["Albaflor single vineyard syrah","30.000"],["Albaflor single vineyard merlot","30.000"],["El espía malbec","15.000"],["El espectador blend","15.000"],["Finca blanco y rosado dulces","15.000"]]]
- ]},
-{id:"bebidas",t:"Aperitivos y bebidas",type:"list",items:[
- ["Branca / Carpano / Vermouth","10.000"],["Cynar / Aperol / Gin frutos","12.000"],["Caipi Absolut / Gin Bombay","14.000"],["Heineken litro","14.000"],["Heineken con y sin alcohol 330","7.000"],["Copa vino tinto, blanco y rosado","7.000"],["Gaseosas vidrio 350 ml","4.000"],["Saborizadas y aguas 500 ml","4.000"]]},
-{id:"postres",t:"Postres y dulces",type:"list",items:[
- ["Scones y mermelada","6.000"],["Affogato espresso y helado","6.000"],["Macarrones","8.000"],["Cookie helado y malbec","8.000"],["Flan casero / Cheesecake","10.000"],["Volcán chocolate","14.000"]]},
-{id:"cafe",t:"Café e infusiones",type:"list",items:[
- ["Espresso","3.000"],["Latte","4.000"],["Flat white","5.000"],["English tea","3.000"],["Exprimido naranja vaso 460 ml","8.000"],["Limonada fresca vaso 460 ml","6.000"]]}
+ {
+  "id": "entradas",
+  "t": "Entradas",
+  "blocks": [
+   {
+    "h": "Entradas & Tapas de cocina",
+    "sub": "Bocados de apertura crujientes y cremosos",
+    "type": "cards",
+    "items": [
+     [
+      "Papas crocantes",
+      "Papas fritas bastón cremosas y crujientes, con lluvia de queso parmesano estacionado.",
+      [
+       [
+        "",
+        "14.800"
+       ]
+      ]
+     ],
+     [
+      "Rabas Santander",
+      "Aros de calamar crocantes, gajos de limón asado y emulsión de cilantro y jengibre.",
+      [
+       [
+        "",
+        "18.900"
+       ]
+      ]
+     ],
+     [
+      "Arancini Siciliani",
+      "Esferas crujientes de risotto de ragú o vegetales, sobre emulsión de albahaca.",
+      [
+       [
+        "",
+        "15.200"
+       ]
+      ]
+     ],
+     [
+      "La Puglia",
+      "Queso fresco burrata, tomates asados, albahaca, hojas verdes y aceite de oliva.",
+      [
+       [
+        "",
+        "19.400"
+       ]
+      ]
+     ],
+     [
+      "Tabla de curados",
+      "Selección de charcutería, pan de masa madre crocante y quesos estacionados.",
+      [
+       [
+        "",
+        "17.800"
+       ]
+      ]
+     ],
+     [
+      "Provoleta",
+      "Queso provolone fundido en su aceite, tomates asados y hojas verdes.",
+      [
+       [
+        "",
+        "19.700"
+       ]
+      ]
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "pastas",
+  "t": "Pastas",
+  "blocks": [
+   {
+    "h": "Pastas secas italianas",
+    "sub": "Spaghetti o Penne Rigate · Trafilado en bronce",
+    "type": "cards",
+    "items": [
+     [
+      "Della Nonna",
+      "Con salsa a elección de pomodoro de la casa, pesto genovés o salsa rosa.",
+      [
+       [
+        "",
+        "19.800"
+       ]
+      ]
+     ],
+     [
+      "Ragú del Nonno",
+      "Con ragú de carne en cocción prolongada sobre pomodoro maduro alla bolognese.",
+      [
+       [
+        "",
+        "26.900"
+       ]
+      ]
+     ],
+     [
+      "Intensa",
+      "Con salsa arrabbiata, anchoas fileteadas, ajo, guindilla, aceitunas negras y alcaparras.",
+      [
+       [
+        "",
+        "29.400"
+       ]
+      ]
+     ],
+     [
+      "Furiosa",
+      "Con salsa de pomodoro italiano, tomates asados, pesto, burrata fresca y oliva.",
+      [
+       [
+        "",
+        "31.900"
+       ]
+      ]
+     ],
+     [
+      "Auténtica",
+      "Con salteado marino de langostinos y mejillones, fondo de cocción en hierbas y oliva.",
+      [
+       [
+        "",
+        "32.400"
+       ]
+      ]
+     ]
+    ]
+   },
+   {
+    "h": "Pastas rellenas italianas",
+    "sub": "Trigo y sémola italiana · Amasado artesanal a mano",
+    "type": "cards",
+    "items": [
+     [
+      "Agnolotti",
+      "Relleno de cabutia, mozzarella y almendras tostadas, en crema de hongos y setas de cultivo local.",
+      [
+       [
+        "",
+        "29.800"
+       ]
+      ]
+     ],
+     [
+      "Doppio",
+      "Ravioli doble relleno de ricota cremosa y vegetales, servidos con pomodoro concentrado y pesto genovés.",
+      [
+       [
+        "",
+        "30.400"
+       ]
+      ]
+     ],
+     [
+      "Sorrentino",
+      "Relleno de jamón cocido y mozzarella fresca, con salsa de pomodoro, crema y parmesano.",
+      [
+       [
+        "",
+        "31.200"
+       ]
+      ]
+     ],
+     [
+      "Panzotti",
+      "Relleno de pollo en reducción lenta a las hierbas, acompañado de crema sutil de cúrcuma.",
+      [
+       [
+        "",
+        "32.600"
+       ]
+      ]
+     ],
+     [
+      "Ravioli",
+      "Relleno de carne en cocción 12 horas a las brasas, con pomodoro San Marzano y delicado chimichurri.",
+      [
+       [
+        "",
+        "33.900"
+       ]
+      ]
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "carnes",
+  "t": "Carnes",
+  "blocks": [
+   {
+    "h": "Nuestras carnes al fuego y brasas",
+    "sub": "Incluyen una guarnición de cocina o de la huerta",
+    "type": "cards",
+    "items": [
+     [
+      "Asado Banderita",
+      "Tiras de asado de ternera en corte fino, sellado intenso a fuego sobre grilla de parrilla.",
+      [
+       [
+        "1 persona",
+        "31.100"
+       ],
+       [
+        "2 personas",
+        "52.600"
+       ]
+      ]
+     ],
+     [
+      "Vacío",
+      "Centro, punta y tapa de vacío de novillo, en cocción lenta a las brasas de ahumador.",
+      [
+       [
+        "1 persona",
+        "35.100"
+       ],
+       [
+        "2 personas",
+        "59.300"
+       ]
+      ]
+     ],
+     [
+      "Entraña",
+      "Pieza de ternera angus de fibra larga, dorada a fuego vivo y alta temperatura.",
+      [
+       [
+        "1 persona",
+        "40.200"
+       ],
+       [
+        "2 personas",
+        "67.900"
+       ]
+      ]
+     ],
+     [
+      "Degustación de carnes",
+      "Selección de cortes de la casa, técnica combinada de hierros, fuego y brasas.",
+      [
+       [
+        "2 personas",
+        "82.600"
+       ]
+      ]
+     ]
+    ]
+   },
+   {
+    "h": "Al hierro & duplas",
+    "sub": "Carnes especiales · Encuentro con pastas",
+    "type": "cards",
+    "items": [
+     [
+      "Brasas y agnolotti",
+      "Vacío de novillo junto a agnolotti de cabutia, crema cúrcuma y hongos de cultivo local.",
+      [
+       [
+        "",
+        "48.600"
+       ]
+      ]
+     ],
+     [
+      "Fuego y spaghetti",
+      "Entraña con spaghetti, pomodoro italiano, pesto genovés y parmesano estacionado.",
+      [
+       [
+        "",
+        "49.700"
+       ]
+      ]
+     ],
+     [
+      "Bife de chorizo",
+      "Corte de 450 g en costra crujiente de hierbas, cremoso de papas y hojas verdes frescas.",
+      [
+       [
+        "",
+        "53.800"
+       ]
+      ]
+     ],
+     [
+      "Ojo de bife",
+      "Corte de 650 g con manteca de hierbas y ajo, provolone fundido y hojas verdes cítricas.",
+      [
+       [
+        "",
+        "57.400"
+       ]
+      ]
+     ]
+    ]
+   },
+   {
+    "h": "De la huerta, frescos y cotoletta",
+    "sub": "Guarniciones · Platos clásicos",
+    "type": "cards",
+    "items": [
+     [
+      "Guarnición de cocina",
+      "Papas fritas bastón cremosas y crujientes, elaboradas en una sola cocción constante.",
+      [
+       [
+        "",
+        "12.900"
+       ]
+      ]
+     ],
+     [
+      "Guarnición de la huerta",
+      "Rúcula fresca y parmesano madurado o lechuga, tomates y cebolla encurtida.",
+      [
+       [
+        "",
+        "13.300"
+       ]
+      ]
+     ],
+     [
+      "Caesar salad",
+      "Trozos de pechuga crocante, queso provola, hojas verdes, pan masa madre y aderezo original.",
+      [
+       [
+        "",
+        "23.700"
+       ]
+      ]
+     ],
+     [
+      "Cotolette alla Milanese",
+      "Peceto de ternera o pechuga de pollo, acompañado con spaghetti en salsa pomodoro.",
+      [
+       [
+        "",
+        "31.800"
+       ]
+      ]
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "burgers",
+  "t": "Burgers",
+  "blocks": [
+   {
+    "h": "Smash burgers y frites",
+    "sub": "Blend al hierro en pan artesanal y papas crocantes",
+    "type": "cards",
+    "items": [
+     [
+      "Cheese burger",
+      "Doble carne smasheada, doble cheddar y salsa de la casa.",
+      [
+       [
+        "",
+        "19.800"
+       ]
+      ]
+     ],
+     [
+      "Bacon burger",
+      "Doble carne smasheada, doble cheddar, y panceta ahumada.",
+      [
+       [
+        "",
+        "20.900"
+       ]
+      ]
+     ],
+     [
+      "Onion burger",
+      "Doble carne smasheada, doble cheddar y cebolla caramelizada.",
+      [
+       [
+        "",
+        "22.200"
+       ]
+      ]
+     ],
+     [
+      "Relish burger",
+      "Doble carne smasheada, doble cheddar, y relish de pepinillos.",
+      [
+       [
+        "",
+        "23.700"
+       ]
+      ]
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "pizzas",
+  "t": "Pizzas",
+  "blocks": [
+   {
+    "h": "Pizza napoletana y masa madre",
+    "sub": "4 porciones · Cupo de 12 bollos por noche",
+    "type": "cards",
+    "items": [
+     [
+      "Non Marinara",
+      "Pomodoro San Marzano, tomates asados, anchoas, aceitunas negras y ajo.",
+      [
+       [
+        "",
+        "27.400"
+       ]
+      ]
+     ],
+     [
+      "Azzurra & Bresaola",
+      "Mozzarella fresca, pomodoro San Marzano, queso azul intenso, bresaola y albahaca.",
+      [
+       [
+        "",
+        "31.400"
+       ]
+      ]
+     ],
+     [
+      "Margherita",
+      "Mozzarella fresca, pomodoro San Marzano, albahaca fresca y aceite de oliva.",
+      [
+       [
+        "",
+        "28.200"
+       ]
+      ]
+     ],
+     [
+      "Pistachio & Mortadela",
+      "Mozzarella fresca, mortadela con pistacho, queso stracciatella, pistacho tostado y miel.",
+      [
+       [
+        "",
+        "32.900"
+       ]
+      ]
+     ],
+     [
+      "Diavola",
+      "Mozzarella fresca, pomodoro San Marzano, orégano, pepperoni curado y picante.",
+      [
+       [
+        "",
+        "29.800"
+       ]
+      ]
+     ],
+     [
+      "Burrata & Crudo",
+      "Mozzarella fresca, pomodoro San Marzano, rúcula, burrata y jamón crudo madurado.",
+      [
+       [
+        "",
+        "34.300"
+       ]
+      ]
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "cava",
+  "t": "La cava",
+  "blocks": [
+   {
+    "h": "La cava · Vinos de parcela",
+    "type": "wine",
+    "groups": [
+     [
+      "Ernesto Catena",
+      [
+       [
+        "Hippie Love Pinot Noir",
+        "19.800"
+       ],
+       [
+        "Animal Cabernet Sauvignon",
+        "24.700"
+       ],
+       [
+        "Animal Malbec",
+        "24.700"
+       ],
+       [
+        "Animal Blend de Tintas",
+        "24.700"
+       ],
+       [
+        "Mara Malbec",
+        "28.400"
+       ],
+       [
+        "Mara Cabernet Franc",
+        "28.400"
+       ],
+       [
+        "Mara Petit Verdot",
+        "28.400"
+       ],
+       [
+        "Mara Merlot",
+        "28.400"
+       ],
+       [
+        "Mara Bonarda",
+        "28.400"
+       ],
+       [
+        "Mara Pinot Noir",
+        "28.400"
+       ],
+       [
+        "Alma Negra Blend",
+        "44.900"
+       ]
+      ]
+     ],
+     [
+      "La Posta Wines",
+      [
+       [
+        "La Victoria Malbec",
+        "24.600"
+       ],
+       [
+        "Pizzella Malbec",
+        "24.600"
+       ],
+       [
+        "Paulucci Malbec",
+        "24.600"
+       ],
+       [
+        "Fazzio Malbec",
+        "24.600"
+       ],
+       [
+        "Armando Bonarda",
+        "24.600"
+       ],
+       [
+        "Glorieta Pinot Noir",
+        "24.600"
+       ]
+      ]
+     ],
+     [
+      "Universo Paralelo",
+      [
+       [
+        "Sangre de Júpiter Pinot Noir",
+        "24.200"
+       ],
+       [
+        "Sangre de Júpiter Cabernet Franc Noir",
+        "24.200"
+       ],
+       [
+        "Sangre de Júpiter Malbec",
+        "24.200"
+       ],
+       [
+        "Sangre de Júpiter Semillón",
+        "24.200"
+       ]
+      ]
+     ],
+     [
+      "Riccitelli",
+      [
+       [
+        "Blanco de la Casa Sauvignon Blanc",
+        "38.600"
+       ],
+       [
+        "Tinto de la Casa Malbec",
+        "38.600"
+       ],
+       [
+        "Gualtallary Cabernet Franc",
+        "53.700"
+       ],
+       [
+        "Gualtallary Malbec",
+        "53.700"
+       ],
+       [
+        "Gualtallary Garnacha",
+        "53.700"
+       ],
+       [
+        "Gualtallary Chardonnay",
+        "53.700"
+       ]
+      ]
+     ],
+     [
+      "Otras bodegas",
+      [
+       [
+        "El Espectador Blend",
+        "17.800"
+       ],
+       [
+        "El Espía Malbec",
+        "18.900"
+       ],
+       [
+        "El Incidente Cabernet",
+        "28.600"
+       ],
+       [
+        "Grazie Mille Syrah",
+        "36.400"
+       ],
+       [
+        "Grazie Mille Cabernet Franc",
+        "36.400"
+       ],
+       [
+        "Nube Negra Malbec",
+        "43.900"
+       ],
+       [
+        "Eduardo Vidal Cabernet Sauvignon",
+        "62.800"
+       ],
+       [
+        "Grazie Mille Merlot",
+        "68.800"
+       ]
+      ]
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "barra",
+  "t": "Coctelería",
+  "blocks": [
+   {
+    "h": "Coctelería & barra",
+    "type": "rows",
+    "items": [
+     [
+      "Aperitivos & Gaseosas",
+      "Fernet, Cynar o Aperol con gaseosa línea clásica.",
+      "11.900"
+     ],
+     [
+      "Carpano & Soda",
+      "Vermouth Carpano Rosso, soda y piel de limón.",
+      "12.100"
+     ],
+     [
+      "Aperol Spritz",
+      "Aperol, espumante brut, soda y rodaja de naranja.",
+      "13.300"
+     ],
+     [
+      "Cynar Julep Pomelo",
+      "Cynar, menta fresca, jugo de pomelo rosado y soda.",
+      "14.200"
+     ],
+     [
+      "Vanguardia Martini",
+      "Vodka Absolut, vermouth dry, twist de limón y aceituna.",
+      "15.600"
+     ],
+     [
+      "Jäger & Ginger",
+      "Jägermeister, jugo de lima fresco y ginger o tónica.",
+      "16.200"
+     ],
+     [
+      "Cosmopolitan VGD",
+      "Vodka Absolut, frutos rojos, lima fresca y piel de naranja.",
+      "16.700"
+     ],
+     [
+      "Gin Tonic Botánico",
+      "Bombay o Tanqueray, agua tónica y romero o pepino.",
+      "16.800"
+     ],
+     [
+      "Negroni de la Casa",
+      "Gin Tanqueray, Carpano Rosso, Campari y piel de naranja.",
+      "17.400"
+     ],
+     [
+      "Old Fashioned",
+      "Black Label, bitter aromático, azúcar y piel de naranja.",
+      "18.900"
+     ]
+    ]
+   },
+   {
+    "h": "Cervezas & vino por copa",
+    "type": "rows",
+    "items": [
+     [
+      "Copa de vino",
+      "Selección de cava en tinto, blanco o rosado.",
+      "7.600"
+     ],
+     [
+      "Heineken 330 ml",
+      "Cerveza rubia porrón individual.",
+      "7.600"
+     ],
+     [
+      "Heineken 1 L",
+      "Cerveza rubia botella para compartir.",
+      "16.900"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "sinalcohol",
+  "t": "Sin alcohol",
+  "blocks": [
+   {
+    "h": "Bebidas sin alcohol",
+    "type": "rows",
+    "items": [
+     [
+      "Agua mineral",
+      "Sin gas o con gas en botella de vidrio 500 ml.",
+      "4.200"
+     ],
+     [
+      "Gaseosas & tónicas",
+      "Línea clásica y agua tónica en vidrio 350 ml.",
+      "4.200"
+     ],
+     [
+      "Limonada de la casa",
+      "Exprimido natural, menta fresca y jengibre en vaso.",
+      "5.900"
+     ],
+     [
+      "Pomelada & romero",
+      "Exprimido de pomelo rosado, tónica y romero en vaso.",
+      "6.200"
+     ],
+     [
+      "Vermouth sin alcohol",
+      "Infusión de hierbas, soda y rodaja de naranja en copa.",
+      "7.600"
+     ],
+     [
+      "Tónica & frutos rojos",
+      "Frutos rojos, agua tónica y albahaca fresca en copa.",
+      "7.800"
+     ],
+     [
+      "Espresso tonic",
+      "Doble shot de café italiano y agua tónica en copa.",
+      "8.200"
+     ],
+     [
+      "Jarra de limonada",
+      "Exprimido natural, menta fresca y jengibre para compartir.",
+      "14.900"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "postres",
+  "t": "Postres",
+  "blocks": [
+   {
+    "h": "Postres",
+    "type": "cards",
+    "items": [
+     [
+      "Cookie, Helado & Malbec",
+      "Galleta tibia rota, helado de crema americana y reducción dulce de vino Malbec de la casa.",
+      [
+       [
+        "",
+        "7.900"
+       ]
+      ]
+     ],
+     [
+      "Affogato",
+      "Helado artesanal de crema americana ahogado en shot de espresso intenso recién extraído.",
+      [
+       [
+        "",
+        "8.800"
+       ]
+      ]
+     ],
+     [
+      "Flan casero",
+      "Receta tradicional de textura sedosa, servido con dulce de leche y crema chantilly.",
+      [
+       [
+        "",
+        "10.900"
+       ]
+      ]
+     ],
+     [
+      "Cheesecake",
+      "Base crocante de galletas, crema suave de queso y cobertura de frutos rojos del bosque.",
+      [
+       [
+        "",
+        "11.700"
+       ]
+      ]
+     ],
+     [
+      "Tiramisú della casa",
+      "Clásico italiano de mascarpone cremoso, vainillas embebidas en café espresso y cacao amargo.",
+      [
+       [
+        "",
+        "12.400"
+       ]
+      ]
+     ],
+     [
+      "Volcán de chocolate",
+      "Bizcocho de cacao amargo con corazón fundido, frutos rojos y helado artesanal cremoso.",
+      [
+       [
+        "",
+        "14.800"
+       ]
+      ]
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "cafe",
+  "t": "Cafetería",
+  "blocks": [
+   {
+    "h": "Cierre & cafetería",
+    "type": "rows",
+    "items": [
+     [
+      "English Tea",
+      "Selección de hebras clásicas en infusión.",
+      "3.200"
+     ],
+     [
+      "Espresso",
+      "Café intenso, corto y de cuerpo equilibrado.",
+      "3.600"
+     ],
+     [
+      "Flat White",
+      "Doble espresso, leche texturizada y microespuma.",
+      "4.900"
+     ]
+    ]
+   }
+  ]
+ }
 ];
 
-/* ============ RENDER ============ */
-var chips=document.getElementById("chips"),menu=document.getElementById("menu");
-function chip(label,id){var b=document.createElement("button");b.className="chip";b.textContent=label;b.dataset.id=id;b.onclick=function(){show(id)};chips.appendChild(b)}
-chip("Todas","all");
+/* ============ RENDER (solapas) ============ */
+var tabs=document.getElementById("tabs"),menu=document.getElementById("menu");
+function pr(i){return i[2].map(function(p){return p[0]&&i[2].length===1?'<small>'+p[0]+'</small>'+p[1]:'<span>'+(p[0]?'<small>'+p[0]+'</small>':'')+p[1]+'</span>'}).join("")}
+function block(c){
+  var h='<div class="blk"><div class="sec-h"><h2>'+c.h+'</h2><span class="star">✧</span></div><div class="rule"></div>';
+  if(c.sub)h+='<p class="subt">'+c.sub+'</p>';
+  if(c.type==="cards"){
+    h+='<div class="grid">'+c.items.map(function(i){return '<article class="card"><h3>'+i[0]+'</h3><p>'+i[1]+'</p><div class="price">'+pr(i)+'</div></article>'}).join("")+'</div>';
+  }else if(c.type==="rows"){
+    h+='<div class="list">'+c.items.map(function(i){return '<div class="row"><span><b>'+i[0]+'</b><i>'+i[1]+'</i></span><b>'+i[2]+'</b></div>'}).join("")+'</div>';
+  }else{
+    h+='<div class="list">'+c.groups.map(function(g){return '<div class="grp">'+g[0]+'</div>'+g[1].map(function(i){return '<div class="row"><span>'+i[0]+'</span><b>'+i[1]+'</b></div>'}).join("")}).join("")+'</div>';
+  }
+  return h+'</div>';
+}
 var html="";
 MENU.forEach(function(c){
-  chip(c.t,c.id);
-  html+='<section id="'+c.id+'" data-cat="'+c.id+'"><div class="sec-h"><h2>'+c.t+'</h2><span class="star">✧</span></div><div class="rule"></div>';
-  if(c.intro)html+='<p class="intro">'+c.intro+'</p>';
-  if(c.type==="cards"){
-    html+='<div class="grid'+(c.id==="especialidades"?' flow':'')+'">';
-    c.items.forEach(function(i){
-      var pr=i[2].map(function(p){return p[0]&&i[2].length===1?'<small>'+p[0]+'</small>'+p[1]:'<span>'+(p[0]?'<small>'+p[0]+'</small>':'')+p[1]+'</span>'}).join("");
-      html+='<article class="card"><h3>'+i[0]+'</h3><p>'+i[1]+'</p>'+(pr?'<div class="price">'+pr+'</div>':'')+'</article>';
-    });
-    html+='</div>';
-  }else if(c.type==="list"){
-    html+='<div class="list">'+c.items.map(function(i){return '<div class="row"><span>'+i[0]+'</span><b>'+i[1]+'</b></div>'}).join("")+'</div>';
-  }else{
-    html+='<div class="list">'+c.groups.map(function(g){return '<div class="grp">'+g[0]+'</div>'+g[1].map(function(i){return '<div class="row"><span>'+i[0]+'</span><b>'+i[1]+'</b></div>'}).join("")}).join("")+'</div>';
-  }
-  html+='</section>';
+  var b=document.createElement("button");
+  b.className="tab";b.type="button";b.id="tab-"+c.id;b.textContent=c.t;b.dataset.id=c.id;
+  b.setAttribute("role","tab");b.setAttribute("aria-controls","p-"+c.id);
+  b.onclick=function(){show(c.id,true)};
+  b.onkeydown=function(e){
+    var k=e.key,all=[].slice.call(tabs.children),i=all.indexOf(b),n=null;
+    if(k==="ArrowRight")n=all[(i+1)%all.length];
+    else if(k==="ArrowLeft")n=all[(i-1+all.length)%all.length];
+    else if(k==="Home")n=all[0];else if(k==="End")n=all[all.length-1];
+    if(n){e.preventDefault();n.focus();show(n.dataset.id,true)}
+  };
+  tabs.appendChild(b);
+  html+='<section id="p-'+c.id+'" data-cat="'+c.id+'" role="tabpanel" aria-labelledby="tab-'+c.id+'" tabindex="0">'+c.blocks.map(block).join("")+'</section>';
 });
-html+='<a class="top" href="#">Volver arriba ↑</a>';
 menu.innerHTML=html;
 
-function show(id){
-  document.querySelectorAll(".chip").forEach(function(b){
-    var on=b.dataset.id===id;b.classList.toggle("on",on);
+function show(id,scroll){
+  document.querySelectorAll(".tab").forEach(function(b){
+    var on=b.dataset.id===id;
+    b.setAttribute("aria-selected",on);b.tabIndex=on?0:-1;
     if(on)b.scrollIntoView({inline:"center",block:"nearest",behavior:"smooth"});
   });
-  document.querySelectorAll("section").forEach(function(s){s.classList.toggle("hide",id!=="all"&&s.dataset.cat!==id)});
-  var y=document.querySelector("nav").offsetTop+document.querySelector("nav").offsetHeight;
-  if(window.scrollY>y)window.scrollTo({top:y-1,behavior:"smooth"});
+  document.querySelectorAll("section").forEach(function(s){s.classList.toggle("hide",s.dataset.cat!==id)});
+  if(scroll){
+    var nav=document.querySelector("nav"),y=nav.offsetTop+nav.offsetHeight;
+    if(window.scrollY>y)window.scrollTo({top:y-1,behavior:"smooth"});
+    try{history.replaceState(null,"","#"+id)}catch(e){}
+  }
 }
-show("all");
+var h0=location.hash.slice(1);
+show(MENU.some(function(c){return c.id===h0})?h0:MENU[0].id,false);
 /* WhatsApp: número en formato internacional sin + ni espacios (ej. 5492246XXXXXX). Si queda vacío, WhatsApp pide elegir el contacto. */
 var WA_NUM="5491135020660";
 var WA_MSG="Hola Chateau Vanguardia! Quisiera reservar una mesa.\nFecha: \nHorario: \nCantidad de personas: ";
